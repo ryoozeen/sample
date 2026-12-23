@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>12/25~26 여수 여행</title>
+<style>
+/*
+  Three possible looks:
+  1. Cream paper travel brochure / scrapbook
+  2. Clean white app itinerary list
+  3. Retro pixel-art daytime Christmas coastal RPG drive game (CHOSEN)
+     Ground: snowy Christmas cream (#f7f2e7) with holly green (#174c3c), Santa red (#c92a2a), warm gold (#f2b705), and crisp dark pine outline (#102a22).
+     Title screen: bright winter daytime sky, sparkling turquoise-blue Yeosu sea with white foam waves, flying Santa & Rudolph sleigh with golden stardust trail, Dolsan Bridge, cable car, glamping tent, and cake-topped sedan.
+*/
+:root {
+  --bg: #174c3c;
+  --bg-soft: #1f5e4b;
+  --bg-panel: #fff9ee;
+  --bg-panel-2: #f1e6d2;
+  --ink: #1a241f;
+  --ink-dim: #4d5f57;
+  --gold: #f5be2c;
+  --gold-dark: #b98206;
+  --coral: #d63638;
+  --coral-dark: #8e1e20;
+  --mint: #1d8a68;
+  --mint-dark: #0f5640;
+  --sky: #1e88e5;
+  --frame: #102a22;
+  --font-ko: "Galmuri11", "Pretendard", sans-serif;
+  --font-px: "Press Start 2P", "Galmuri11", monospace;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ko);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+body {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(214,54,56,0.08) 0px,
+      rgba(214,54,56,0.08) 14px,
+      transparent 14px,
+      transparent 28px
+    ),
+    radial-gradient(circle at 15% 10%, rgba(245,190,44,0.16), transparent 36%),
+    radial-gradient(circle at 85% 90%, rgba(255,255,255,0.10), transparent 42%),
+    var(--bg);
+}
+
+button, a {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* Pixel box frame helper */
+.px-box {
+  background: var(--bg-panel);
+  border: 3px solid var(--frame);
+  box-shadow:
+    inset 0 0 0 2px rgba(245,190,44,0.25),
+    0 5px 0 0 var(--frame);
+  position: relative;
+}
+
+.px-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 18px;
+  border: 3px solid var(--frame);
+  font-family: var(--font-ko);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+  box-shadow:
+    inset 0 3px 0 rgba(255,255,255,0.36),
+    inset 0 -3px 0 rgba(0,0,0,0.22),
+    0 5px 0 0 var(--frame);
+}
+
+.px-btn:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.2),
+    0 1px 0 0 var(--frame);
+}
+
+.px-btn.gold { background: var(--gold); color: #2a1800; }
+.px-btn.coral { background: var(--coral); color: #fff8f0; }
+.px-btn.mint { background: var(--mint); color: #f6fff9; }
+.px-btn.ghost { background: var(--bg-panel-2); color: var(--ink); }
+
+.app-shell {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  position: relative;
+}
+
+/* Scene visibility */
+.scene {
+  display: none;
+  min-height: 100dvh;
+  padding: calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+  animation: fadeIn 0.25s ease;
+}
+.scene.active { display: flex; flex-direction: column; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ SCENE 1: TITLE (FULL PIXEL CANVAS) ============ */
+#scene-title {
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  justify-content: space-between;
+  background: #4ab3f4;
+}
+
+#title-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+.title-hud {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100dvh;
+  padding: calc(28px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.title-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  margin-top: 2vh;
+}
+
+.title-chip {
+  display: inline-block;
+  padding: 6px 12px;
+  background: var(--coral);
+  border: 3px solid var(--frame);
+  box-shadow: 0 3px 0 0 var(--frame);
+  color: #fff8ea;
+  font-family: var(--font-px);
+  font-size: 10px;
+  letter-spacing: 0.6px;
+}
+
+.title-main {
+  margin: 0;
+  font-family: var(--font-px);
+  font-size: clamp(20px, 6vw, 36px);
+  line-height: 1.35;
+  color: #fffdf5;
+  text-shadow:
+    3px 3px 0 #c92a2a,
+    0 5px 0 #102a22;
+}
+
+.title-sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #102a22;
+  background: rgba(255,249,238,0.9);
+  padding: 6px 12px;
+  border: 2px solid var(--frame);
+  box-shadow: 0 3px 0 0 rgba(16,42,34,0.45);
+}
+
+.title-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4vh;
+  pointer-events: auto;
+}
+
+.start-btn {
+  width: min(100%, 380px);
+  min-height: 56px;
+  font-size: 15px;
+  animation: pulseGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.08); }
+}
+
+.press-hint {
+  font-family: var(--font-px);
+  font-size: 10px;
+  color: #fff8e7;
+  background: rgba(16,42,34,0.72);
+  padding: 4px 10px;
+  border: 2px solid var(--gold);
+  animation: blink 1.1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to { visibility: hidden; }
+}
+
+/* ============ TOP BAR (SUB SCENES) ============ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.topbar .px-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.stage-badge {
+  font-family: var(--font-px);
+  font-size: 10px;
+  color: #fff9ee;
+  background: var(--coral);
+  border: 3px solid var(--frame);
+  box-shadow: 0 3px 0 0 var(--frame);
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+
+/* ============ SCENE 2: DATE SELECT ============ */
+.select-header {
+  text-align: center;
+  padding: 16px;
+  margin-bottom: 16px;
+  border-top: 6px solid var(--coral);
+}
+.select-header h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--coral);
+}
+.select-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+@media (min-width: 680px) {
+  .stage-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  width: 100%;
+  padding: 18px;
+  background: var(--bg-panel);
+  border: 3px solid var(--frame);
+  box-shadow: inset 0 0 0 2px rgba(245,190,44,0.22), 0 6px 0 0 var(--frame);
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+.stage-card:active { transform: translateY(4px); box-shadow: 0 2px 0 0 var(--frame); }
+.stage-card.day1 { border-top: 7px solid var(--coral); }
+.stage-card.day2 { border-top: 7px solid var(--mint); }
+
+.stage-card .tag {
+  font-family: var(--font-px);
+  font-size: 10px;
+  margin-bottom: 8px;
+}
+.stage-card.day1 .tag { color: var(--coral); }
+.stage-card.day2 .tag { color: var(--mint); }
+
+.stage-card .title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.stage-card .desc {
+  font-size: 13px;
+  color: var(--ink-dim);
+  margin-bottom: 14px;
+}
+.stage-card .mini-meta {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+}
+.pill {
+  background: var(--bg-panel-2);
+  border: 2px solid var(--frame);
+  padding: 3px 8px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Info / Lodge Drawer */
+.info-panel {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border-top: 5px solid var(--gold);
+}
+.info-panel h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--coral);
+}
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(16,42,34,0.22);
+  font-size: 13px;
+}
+.kv-row:last-child { border-bottom: none; }
+.kv-row .k { color: var(--ink-dim); white-space: nowrap; }
+.kv-row .v { text-align: right; font-weight: 700; color: var(--ink); }
+
+/* ============ SCENE 3: DAY 1 TIMELINE ============ */
+.weather-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: linear-gradient(90deg, #dff3ff, #fff9ee);
+  border-left: 7px solid var(--sky);
+}
+.weather-strip .temp {
+  font-family: var(--font-px);
+  font-size: 13px;
+  color: var(--coral);
+}
+.weather-strip .wdesc {
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.tl-item {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 12px;
+  padding: 13px 14px;
+  align-items: start;
+}
+.tl-time {
+  font-family: var(--font-px);
+  font-size: 11px;
+  color: var(--coral);
+  padding-top: 2px;
+  line-height: 1.5;
+}
+.tl-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+.tl-body {
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+.tl-body strong { color: var(--ink); }
+.tl-links {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tl-link {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 9px;
+  background: var(--bg-panel-2);
+  border: 2px solid var(--frame);
+  text-decoration: none;
+  color: var(--mint-dark);
+}
+
+/* Checklist */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chk-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--bg-panel-2);
+  border: 2px solid var(--frame);
+  cursor: pointer;
+  user-select: none;
+}
+.chk-box {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border: 2px solid var(--frame);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+.chk-item.done .chk-box {
+  background: var(--coral);
+  color: #fff;
+}
+.chk-item.done .chk-text {
+  text-decoration: line-through;
+  color: var(--ink-dim);
+}
+
+/* ============ SCENE 4: DAY 2 COURSE SELECTOR ============ */
+.course-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.course-tab {
+  min-height: 54px;
+  padding: 8px 6px;
+  border: 3px solid var(--frame);
+  background: var(--bg-panel);
+  color: var(--ink-dim);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: 0 4px 0 0 var(--frame);
+  transition: transform 0.08s ease;
+}
+.course-tab .num {
+  font-family: var(--font-px);
+  font-size: 9px;
+}
+.course-tab.active {
+  background: var(--coral);
+  color: #fff9ee;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 0 var(--frame);
+}
+.course-tab:active { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--frame); }
+
+.course-banner {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 5px solid var(--gold);
+}
+.course-banner h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: var(--coral);
+}
+.course-banner p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.spot-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+@media (min-width: 680px) {
+  .spot-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.spot-card {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.spot-photo-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #d8e6df;
+  border-bottom: 3px solid var(--frame);
+  overflow: hidden;
+}
+.spot-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.spot-cat {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 2px solid var(--frame);
+  background: var(--coral);
+  color: #fff9ee;
+}
+.spot-cat.cafe {
+  background: var(--mint);
+  color: #fff9ee;
+}
+.spot-body {
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.spot-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.spot-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--coral);
+}
+.spot-info {
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+.spot-tip {
+  font-size: 13px;
+  color: var(--ink);
+  margin-top: 2px;
+}
+.spot-actions {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+.spot-actions .px-btn {
+  flex: 1;
+  min-height: 44px;
+  font-size: 12px;
+  padding: 8px 10px;
+}
+
+/* Bottom nav row */
+.bottom-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.bottom-nav .px-btn { flex: 1; }
+
+.footnote {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 11px;
+  color: #e9f5ee;
+  opacity: 0.9;
+}
+
+/* Pixel heart particles */
+.heart-pop {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  font-size: 18px;
+  animation: floatUp 0.9s ease-out forwards;
+}
+@keyframes floatUp {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), -70px) scale(1.3); }
+}
+
+.picked-banner {
+  background: var(--gold);
+  border: 3px solid var(--frame);
+  box-shadow: 0 3px 0 0 var(--frame);
+  color: #261600;
+  font-weight: 700;
+  padding: 8px 12px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  display: none;
+  text-align: center;
+}
+.picked-banner.show { display: block; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ============ SCENE 1: PIXEL ART TITLE SCREEN ============ -->
+  <section id="scene-title" class="scene active">
+    <canvas id="title-canvas"></canvas>
+    <div class="title-hud">
+      <div class="title-top">
+        <div class="title-chip">★ 2026 CHRISTMAS TRIP ★</div>
+        <h1 class="title-main">YEOSU<br>12.25 - 12.26</h1>
+        <p class="title-sub">광주 출발 → 루미너스 글램핑 → 여수 데이트</p>
+      </div>
+      <div class="title-bottom">
+        <button class="px-btn gold start-btn" id="btn-start">
+          ▶ 12/25~26 여수 여행 상세 일정표 보기
+        </button>
+        <div class="press-hint">TAP START TO DRIVE</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 2: DATE SELECT ============ -->
+  <section id="scene-select" class="scene">
+    <div class="topbar">
+      <button class="px-btn ghost" data-go="scene-title">◀ 타이틀</button>
+      <div class="stage-badge">STAGE SELECT</div>
+    </div>
+
+    <div class="px-box select-header">
+      <h2>🎄 여행 날짜를 선택하세요</h2>
+      <p>버튼을 눌러 일정과 데이트코스를 확인해 보세요!</p>
+    </div>
+
+    <div id="picked-summary" class="picked-banner"></div>
+
+    <div class="stage-grid">
+      <button class="stage-card day1" data-go="scene-day1">
+        <div class="tag">STAGE 01 · FRI</div>
+        <div class="title">12/25 (금) 선택</div>
+        <div class="desc">페이장 케이크 픽업 → 여수 대형마트 장보기 → 루미너스 글램핑 입실 & 무한BBQ 셀프바!</div>
+        <div class="mini-meta">
+          <span class="pill">🎂 12:00 픽업</span>
+          <span class="pill">🛒 장보기</span>
+          <span class="pill">🍖 무한BBQ</span>
+        </div>
+      </button>
+
+      <button class="stage-card day2" data-go="scene-day2">
+        <div class="tag">STAGE 02 · SAT</div>
+        <div class="title">12/26 (토) 선택</div>
+        <div class="desc">11시 퇴실 후 광주 올라가는 길! 추천1(정통) · 추천2(신상) · 추천3(찐 인스타 핫플) 비교 선택!</div>
+        <div class="mini-meta">
+          <span class="pill">🦀 추천1 정통</span>
+          <span class="pill">✨ 추천2 웅천</span>
+          <span class="pill">🔥 추천3 핫플</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="px-box info-panel">
+      <h3>⛺ 루미너스 글램핑 핵심 정보</h3>
+      <div class="kv-row"><span class="k">주소</span><span class="v">여수시 돌산읍 안굴전길 76-23</span></div>
+      <div class="kv-row"><span class="k">입실 / 퇴실</span><span class="v">15:00 / 11:00</span></div>
+      <div class="kv-row"><span class="k">무료 제공</span><span class="v">무한BBQ 셀프바(17~20:30) · 라면·햇반·생수 인당 1개</span></div>
+      <div class="kv-row"><span class="k">현장 별도</span><span class="v">숯+그릴 2만원 · 구이바다 1만원 · 불멍 2만원</span></div>
+      <div class="kv-row"><span class="k">주의</span><span class="v">객실 내 육류·튀김·생선 조리 불가 · 개인 버너 금지</span></div>
+      <div class="tl-links" style="margin-top:10px;">
+        <a class="tl-link" href="https://luminouscamp.iwinv.net/luminouscamp/about.php">🏠 공식 홈페이지</a>
+        <a class="tl-link" href="tel:01047030778">📞 010-4703-0778</a>
+        <a class="tl-link" href="tel:01047920778">📞 010-4792-0778</a>
+      </div>
+    </div>
+
+    <div class="footnote">날씨 출처: Apple Weather (2026-12-23 조회 기준)</div>
+  </section>
+
+  <!-- ============ SCENE 3: DAY 1 (12/25) ============ -->
+  <section id="scene-day1" class="scene">
+    <div class="topbar">
+      <button class="px-btn ghost" data-go="scene-select">◀ 날짜 선택</button>
+      <div class="stage-badge">STAGE 01 · 12/25</div>
+    </div>
+
+    <div class="px-box weather-strip">
+      <div>
+        <div style="font-weight:700;font-size:14px;">12/25(금) 여수 날씨</div>
+        <div class="wdesc">새벽 이슬비 06시 그침 · 낮~밤 강풍(초속 8~10m) · 저녁 바베큐 1~5°C</div>
+      </div>
+      <div class="temp">1~5°C</div>
+    </div>
+
+    <div class="timeline">
+      <div class="px-box tl-item">
+        <div class="tl-time">12:00</div>
+        <div>
+          <div class="tl-title">🎂 페이장 케이크 픽업</div>
+          <div class="tl-body">광주 서구 풍암순환로 123-1 · 금요일 정상 영업(08:30~22:00). 픽업 후 바로 여수로 출발해요!</div>
+        </div>
+      </div>
+
+      <div class="px-box tl-item">
+        <div class="tl-time">12:10</div>
+        <div>
+          <div class="tl-title">🚗 여수로 드라이브 출발</div>
+          <div class="tl-body">약 <strong>2시간</strong> 소요. 오후 강풍이 있어 안전운전 + 패딩·핫팩 챙기면 든든해요!</div>
+        </div>
+      </div>
+
+      <div class="px-box tl-item">
+        <div class="tl-time">14:03<br>~14:50</div>
+        <div>
+          <div class="tl-title">🛒 여수 대형마트 장보기 (택1)</div>
+          <div class="tl-body">
+            • <strong>이마트 여수점</strong>: 페이장서 1시간 54분(127.7km) · 영업 10:00~22:00 · 글램핑장 28분<br>
+            • <strong>롯데마트 여수점</strong>: 페이장서 2시간 4분(135.5km) · 영업 10:00~23:00 · 글램핑장 23분<br>
+            <span style="color:var(--coral);font-weight:700;">※ 삼겹살·소시지·상추·라면·햇반·생수는 숙소 제공! 해산물·찌개·음료·술·간식 위주로 챙기세요.</span>
+          </div>
+          <div class="tl-links">
+            <a class="tl-link" href="https://map.naver.com/p/search/이마트%20여수점">🗺 이마트 여수점</a>
+            <a class="tl-link" href="https://map.naver.com/p/search/롯데마트%20여수점">🗺 롯데마트 여수점</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-box tl-item">
+        <div class="tl-time">15:00<br>~15:30</div>
+        <div>
+          <div class="tl-title">⛺ 루미너스 글램핑 입실</div>
+          <div class="tl-body">전남 여수시 돌산읍 안굴전길 76-23 · 입실 15:00~22:00 / 매점 15:00~21:00 · 보드게임 무료 대여</div>
+          <div class="tl-links">
+            <a class="tl-link" href="https://naver.me/G8fDHl9O">🗺 글램핑장 지도</a>
+            <a class="tl-link" href="https://luminouscamp.iwinv.net/luminouscamp/about.php">🏠 공식 사이트</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-box tl-item">
+        <div class="tl-time">17:00<br>~20:30</div>
+        <div>
+          <div class="tl-title">🔥 무한BBQ 셀프바 & 크리스마스 파티</div>
+          <div class="tl-body">
+            <strong>무료 셀프바:</strong> 삼겹살·닭봉·소시지·버섯·상추·고추·마늘·쌈무·쌈장·김치·소스<br>
+            <strong>현장 결제:</strong> 숯+그릴 20,000원 / 구이바다 10,000원(기상악화 불가 시 무료) / 불멍 20,000원
+          </div>
+        </div>
+      </div>
+
+      <div class="px-box tl-item">
+        <div class="tl-time">22:00</div>
+        <div>
+          <div class="tl-title">🌙 매너타임 & 휴식</div>
+          <div class="tl-body">매너타임 22:00~07:00 · 동절기(12~2월) 야외수영장 미운영 · 객실 내 육류/튀김/생선 조리 및 개인 버너 금지</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-box info-panel">
+      <h3>✅ 출발 전 체크리스트 (탭해서 체크)</h3>
+      <div class="checklist" id="checklist">
+        <div class="chk-item" data-key="chk_cake">
+          <div class="chk-box"></div>
+          <div class="chk-text">🎂 페이장 케이크 픽업 예약번호 확인</div>
+        </div>
+        <div class="chk-item" data-key="chk_warm">
+          <div class="chk-box"></div>
+          <div class="chk-text">🧣 강풍·영하 대비 패딩 · 핫팩 · 무릎담요</div>
+        </div>
+        <div class="chk-item" data-key="chk_mart">
+          <div class="chk-box"></div>
+          <div class="chk-text">🛒 장보기: 술/음료/해산물/찌개/간식 (고기·라면 제외!)</div>
+        </div>
+        <div class="chk-item" data-key="chk_ct">
+          <div class="chk-box"></div>
+          <div class="chk-text">📱 캐치테이블 앱 설치 (26일 웨이팅 대비)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="px-btn mint" data-go="scene-day2">26일 데이트코스 보기 ▶</button>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 4: DAY 2 (12/26 COURSE SELECTOR) ============ -->
+  <section id="scene-day2" class="scene">
+    <div class="topbar">
+      <button class="px-btn ghost" data-go="scene-select">◀ 날짜 선택</button>
+      <div class="stage-badge">STAGE 02 · 12/26</div>
+    </div>
+
+    <div class="px-box weather-strip">
+      <div>
+        <div style="font-weight:700;font-size:14px;">12/26(토) 퇴실 11:00 → 여수 데이트 → 광주</div>
+        <div class="wdesc">영하 -4~-1°C · 오후 눈발 가능 → 실내 쾌적한 코스 위주!</div>
+      </div>
+      <div class="temp">-4~-1°C</div>
+    </div>
+
+    <div class="course-tabs" role="tablist">
+      <button class="course-tab active" data-course="r1">
+        <span class="num">ROUTE 1</span>
+        <span>🦀 정통 돌산</span>
+      </button>
+      <button class="course-tab" data-course="r2">
+        <span class="num">ROUTE 2</span>
+        <span>✨ 신상 웅천</span>
+      </button>
+      <button class="course-tab" data-course="r3">
+        <span class="num">ROUTE 3</span>
+        <span>🔥 찐 핫플</span>
+      </button>
+    </div>
+
+    <div class="px-box course-banner">
+      <div>
+        <h2 id="course-title">추천1 · 여수 정통 코스 (돌산 · 봉산)</h2>
+        <p id="course-desc">글램핑장 바로 옆이라 이동이 짧고 실패 없는 대표 맛집·오션뷰 코스예요.</p>
+      </div>
+      <button class="px-btn coral" id="btn-pick-course">♥ 이 코스 픽하기</button>
+    </div>
+
+    <div class="spot-grid" id="spot-grid"></div>
+
+    <div class="bottom-nav">
+      <button class="px-btn ghost" data-go="scene-day1">◀ 25일 일정 보기</button>
+      <button class="px-btn gold" data-go="scene-select">날짜 선택</button>
+    </div>
+
+    <div class="footnote">모든 후보 토요일(12/26) 정상 영업 확인 · 청수당 여수는 폐업으로 제외</div>
+  </section>
+
+</div>
+
+<script>
+// ============ 1. VERIFIED COURSE DATA ============
+const COURSES = {
+  r1: {
+    name: "추천1 · 정통 돌산/봉산",
+    title: "추천1 · 여수 정통 코스 (돌산 · 봉산)",
+    desc: "추천 동선: 모이핀 스카이점(2분) → 꽃돌게장1번가(29분) → 광주 출발",
+    spots: [
+      {
+        cat: "점심",
+        isCafe: false,
+        name: "꽃돌게장1번가",
+        meta: "평점 4.3 (리뷰 4,324) · 글램핑장서 29분(8.7km)",
+        addr: "전남 여수시 봉산2로 36",
+        hours: "토 10:00~21:00 (브레이크 15~17시)",
+        tip: "여수 대표 게장 정식 맛집이에요. 주말 피크엔 대기가 길 수 있으니 11시 반쯤 바로 가거나 캐치테이블 확인 추천!",
+        img: "img/gejang1.jpg",
+        map: "https://map.naver.com/p/search/꽃돌게장1번가"
+      },
+      {
+        cat: "점심",
+        isCafe: false,
+        name: "돌산 정담",
+        meta: "평점 4.3 (리뷰 141) · 돌산대교 방향",
+        addr: "전남 여수시 돌산읍 돌산로 3394 1층",
+        hours: "토 10:30~20:00",
+        tip: "게장보다 부담 없고 깔끔한 한식 점심을 원하시면 딱 좋아요.",
+        img: "img/jeongdam.jpg",
+        map: "https://map.naver.com/p/search/돌산%20정담"
+      },
+      {
+        cat: "카페",
+        isCafe: true,
+        name: "모이핀 스카이점",
+        meta: "평점 4.6 (리뷰 182) · 글램핑장서 2분(1.2km)!",
+        addr: "전남 여수시 돌산읍 무술목길 59",
+        hours: "토 09:00~20:30",
+        tip: "숙소 코앞! 하늘과 맞닿은 통창 오션뷰로 퇴실 후 바로 들르기 최고예요.",
+        img: "img/moifin.jpg",
+        map: "https://map.naver.com/p/search/모이핀%20스카이점"
+      },
+      {
+        cat: "카페",
+        isCafe: true,
+        name: "프롬나드",
+        meta: "평점 4.3 (리뷰 444) · 돌산 오션뷰",
+        addr: "전남 여수시 돌산읍 우두3길 98",
+        hours: "토 09:00~21:00",
+        tip: "식물원 감성 실내·정원 오션뷰 카페라 조용하고 따뜻하게 쉬기 좋아요.",
+        img: "img/promenade.jpg",
+        map: "https://map.naver.com/p/search/여수%20프롬나드"
+      }
+    ]
+  },
+  r2: {
+    name: "추천2 · 신상 웅천",
+    title: "추천2 · 2026 신상·트렌디 코스 (웅천)",
+    desc: "글램핑장서 차로 46분(14.5km) · 광주 가는 길 웅천 신상 카페 + 데이트 맛집!",
+    spots: [
+      {
+        cat: "점심",
+        isCafe: false,
+        name: "이태리로207",
+        meta: "평점 4.5 (리뷰 42) · 웅천 감성 양식",
+        addr: "전남 여수시 웅천동 웅남5길 11 1층",
+        hours: "토 11:00~22:00",
+        tip: "토속 한식 대신 파스타·피자 등 깔끔한 데이트 양식 분위기를 원하실 때 좋아요.",
+        img: "img/italiro207.jpg",
+        map: "https://maps.google.com/?cid=1294038193565111093&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      },
+      {
+        cat: "점심",
+        isCafe: false,
+        name: "올웨이즈샤브 웅천디아일랜드점",
+        meta: "평점 5.0 (리뷰 13) · 벨메르호텔 2층",
+        addr: "전남 여수시 웅천남4로 17 벨메르호텔 2층",
+        hours: "토 11:00~21:30 (브레이크 없음)",
+        tip: "26일 영하 날씨(-4~-1°C)에 뜨끈한 샤브샤브! 호텔 건물이라 주차·실내 모두 쾌적해요.",
+        img: "img/alwaysshabu.jpg",
+        map: "https://maps.google.com/?cid=8968901991139072390&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      },
+      {
+        cat: "카페",
+        isCafe: true,
+        name: "모이핀 시티점",
+        meta: "평점 4.5 · 2026.06 오픈 인스타 신상!",
+        addr: "전남 여수시 웅천동 1878-1",
+        hours: "토 08:00~23:00",
+        tip: "5층 규모 신상 대형 오션뷰 카페! 액자 프레임 통창 뷰라 인생샷 맛집이에요.",
+        img: "img/moifin_city.jpg",
+        map: "https://maps.google.com/?cid=6432357953802064125&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      },
+      {
+        cat: "카페",
+        isCafe: true,
+        name: "솔로투 여수점",
+        meta: "2026.06 오픈 · 갤러리 에스프레소 바",
+        addr: "전남 여수시 웅천로 19-32",
+        hours: "토 10:00~23:00",
+        tip: "노출 콘크리트·대형 벽화·루프탑까지 여수에서 가장 힙한 신상 카페예요.",
+        img: "img/solotu.jpg",
+        map: "https://maps.google.com/?cid=1710542842756047097&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      }
+    ]
+  },
+  r3: {
+    name: "추천3 · 찐 인스타 핫플",
+    title: "추천3 · 여수 찐 인스타·웨이팅 핫플",
+    desc: "추천 조합: 정다운식당 + 카페 라피끄(걸어서 3분!) 또는 순심원 + 낭만카페",
+    spots: [
+      {
+        cat: "점심",
+        isCafe: false,
+        name: "여수게장 정다운식당 본점",
+        meta: "글램핑장서 0.2km(도보 3분!) · 식객 허영만 출연",
+        addr: "전남 여수시 돌산읍 무술목길 142-1 예술랜드 본관 3층",
+        hours: "토 10:00~15:00, 17:00~21:00",
+        tip: "통창 오션뷰 + 갈치조림·게장백반 핫플! 주말엔 퇴실 전에 캐치테이블 원격줄서기 필수!",
+        img: "img/jeongdaun.jpg",
+        map: "https://maps.google.com/?cid=13915321110731648934&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      },
+      {
+        cat: "점심",
+        isCafe: false,
+        name: "순심원",
+        meta: "평점 3.4 (리뷰 596) · 전국구 오픈런!",
+        addr: "전남 여수시 교동남1길 5-17 (이순신광장 옆)",
+        hours: "토 11:00~20:00 (브레이크 15~17시)",
+        tip: "테이블이 6개뿐이라 캐치테이블이 오전에 마감될 만큼 유명한 해물철판짜장·삼선짬뽕 집이에요.",
+        img: "img/sunsimwon.jpg",
+        map: "https://maps.google.com/?cid=15771869724498202113&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      },
+      {
+        cat: "카페",
+        isCafe: true,
+        name: "카페 라피끄",
+        meta: "평점 4.1 (리뷰 559) · 글램핑장서 0.2km!",
+        addr: "전남 여수시 돌산읍 무술목길 142-1 (예술랜드 내)",
+        hours: "토 09:00~21:00",
+        tip: "정다운식당 바로 아래층! 발밑 파도소리 들리는 3면 통창 오션뷰로 인스타 릴스 단골 카페예요.",
+        img: "img/lafiq.jpg",
+        map: "https://maps.google.com/?cid=13578119690883256738&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      },
+      {
+        cat: "카페",
+        isCafe: true,
+        name: "낭만카페",
+        meta: "평점 4.3 (리뷰 946) · 고소동 벽화마을 뷰",
+        addr: "전남 여수시 고소동 291-1 (고소5길 11)",
+        hours: "토 10:00~22:00",
+        tip: "순심원 들르신 뒤 바로 가기 좋아요. 돌산대교·장군도·여수 바다가 한눈에 보이는 대표 뷰!",
+        img: "img/nangman.jpg",
+        map: "https://maps.google.com/?cid=3524910185694700928&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      }
+    ]
+  }
+};
+
+// ============ 2. TINY OPTIONAL 8-BIT CHIME (SAFE ON iPHONE) ============
+function playBeep(freq, dur) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "square";
+    osc.frequency.value = freq;
+    gain.gain.value = 0.04;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    osc.stop(ctx.currentTime + dur);
+    setTimeout(() => ctx.close && ctx.close(), dur * 1000 + 80);
+  } catch (e) {}
+}
+
+// ============ 3. SCENE NAVIGATION ============
+let currentCourse = "r1";
+
+function goScene(id) {
+  document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+  const target = document.getElementById(id);
+  if (target) target.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "instant" });
+  try { sessionStorage.setItem("yeosu_scene", id); } catch (e) {}
+  updatePickedBanner();
+}
+
+document.getElementById("btn-start").addEventListener("click", () => {
+  playBeep(660, 0.1);
+  goScene("scene-select");
+});
+
+document.querySelectorAll("[data-go]").forEach(el => {
+  el.addEventListener("click", () => {
+    playBeep(520, 0.07);
+    goScene(el.getAttribute("data-go"));
+  });
+});
+
+// ============ 4. CHECKLIST (INDIVIDUAL localStorage KEYS) ============
+function loadChecklist() {
+  document.querySelectorAll(".chk-item").forEach(item => {
+    const key = item.dataset.key;
+    let val = null;
+    try { val = localStorage.getItem(key); } catch (e) {}
+    const done = val === "1";
+    item.classList.toggle("done", done);
+    item.querySelector(".chk-box").textContent = done ? "✓" : "";
+  });
+}
+
+document.querySelectorAll(".chk-item").forEach(item => {
+  item.addEventListener("click", () => {
+    const key = item.dataset.key;
+    const next = !item.classList.contains("done");
+    item.classList.toggle("done", next);
+    item.querySelector(".chk-box").textContent = next ? "✓" : "";
+    playBeep(next ? 784 : 392, 0.08);
+    try { localStorage.setItem(key, next ? "1" : "0"); } catch (e) {}
+  });
+});
+
+// ============ 5. DAY 2 COURSE RENDERER ============
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
+function renderCourse(key) {
+  currentCourse = key;
+  const c = COURSES[key];
+  document.querySelectorAll(".course-tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.course === key);
+  });
+  document.getElementById("course-title").textContent = c.title;
+  document.getElementById("course-desc").textContent = c.desc;
+
+  const grid = document.getElementById("spot-grid");
+  grid.innerHTML = c.spots.map(s => `
+    <article class="px-box spot-card">
+      <div class="spot-photo-wrap">
+        <img src="${escapeHtml(s.img)}" alt="${escapeHtml(s.name)}">
+        <span class="spot-cat ${s.isCafe ? "cafe" : ""}">${escapeHtml(s.cat)}</span>
+      </div>
+      <div class="spot-body">
+        <div class="spot-name">${escapeHtml(s.name)}</div>
+        <div class="spot-meta">${escapeHtml(s.meta)}</div>
+        <div class="spot-info">📍 ${escapeHtml(s.addr)}</div>
+        <div class="spot-info">⏰ ${escapeHtml(s.hours)}</div>
+        <div class="spot-tip">${escapeHtml(s.tip)}</div>
+        <div class="spot-actions">
+          <a class="px-btn mint" href="${escapeHtml(s.map)}">🗺 지도 보기</a>
+        </div>
+      </div>
+    </article>
+  `).join("");
+
+  updatePickButtonState();
+}
+
+function getPickedCourse() {
+  try { return localStorage.getItem("picked_course"); } catch (e) { return null; }
+}
+
+function updatePickButtonState() {
+  const btn = document.getElementById("btn-pick-course");
+  const picked = getPickedCourse();
+  if (picked === currentCourse) {
+    btn.textContent = "💖 픽 완료!";
+    btn.classList.remove("coral");
+    btn.classList.add("mint");
+  } else {
+    btn.textContent = "♥ 이 코스 픽하기";
+    btn.classList.remove("mint");
+    btn.classList.add("coral");
+  }
+}
+
+function updatePickedBanner() {
+  const el = document.getElementById("picked-summary");
+  const picked = getPickedCourse();
+  if (picked && COURSES[picked]) {
+    el.textContent = "💖 현재 선택한 26일 코스: " + COURSES[picked].name;
+    el.classList.add("show");
+  } else {
+    el.classList.remove("show");
+  }
+}
+
+function burstHearts(x, y) {
+  const icons = ["💖", "✨", "💛", "🎄", "♥"];
+  for (let i = 0; i < 8; i++) {
+    const span = document.createElement("span");
+    span.className = "heart-pop";
+    span.textContent = icons[i % icons.length];
+    span.style.left = (x + (Math.random() * 40 - 20)) + "px";
+    span.style.top = (y - 10) + "px";
+    span.style.setProperty("--dx", (Math.random() * 90 - 45) + "px");
+    document.body.appendChild(span);
+    setTimeout(() => span.remove(), 950);
+  }
+}
+
+document.querySelectorAll(".course-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    playBeep(587, 0.07);
+    renderCourse(tab.dataset.course);
+  });
+});
+
+document.getElementById("btn-pick-course").addEventListener("click", e => {
+  try { localStorage.setItem("picked_course", currentCourse); } catch (err) {}
+  playBeep(880, 0.12);
+  burstHearts(e.clientX || window.innerWidth / 2, e.clientY || 240);
+  updatePickButtonState();
+  updatePickedBanner();
+});
+
+// Initialize saved state
+loadChecklist();
+const initialPicked = getPickedCourse();
+renderCourse(initialPicked && COURSES[initialPicked] ? initialPicked : "r1");
+updatePickedBanner();
+
+// ============ 6. PIXEL ART DAYTIME CHRISTMAS CANVAS ============
+(function initPixelScene() {
+  const canvas = document.getElementById("title-canvas");
+  const ctx = canvas.getContext("2d");
+
+  let W = 240, H = 360;
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const scale = rect.width > 640 ? 4 : 3;
+    W = Math.max(160, Math.round(rect.width / scale));
+    H = Math.max(240, Math.round(rect.height / scale));
+    canvas.width = W;
+    canvas.height = H;
+    ctx.imageSmoothingEnabled = false;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const clouds = [
+    { x: 0.12, y: 0.16, w: 26, sp: 0.012 },
+    { x: 0.56, y: 0.12, w: 32, sp: 0.008 },
+    { x: 0.80, y: 0.25, w: 22, sp: 0.015 }
+  ];
+  const snow = Array.from({ length: 42 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    sp: 0.03 + Math.random() * 0.055,
+    sw: Math.random() * 6
+  }));
+
+  function px(x, y, w, h, c) {
+    ctx.fillStyle = c;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  function drawCloud(x, y, w) {
+    px(x, y + 3, w, 5, "#ffffff");
+    px(x + 4, y, w - 8, 4, "#ffffff");
+    px(x + 2, y + 7, w - 4, 2, "#dff3ff");
+  }
+
+  // Pixel Santa + Sleigh + Rudolph flying left->right across the bright winter sky
+  function drawSantaSleigh(sx, sy, t) {
+    const bob = Math.round(Math.sin(t * 5) * 1.5);
+    const y = sy + bob;
+
+    // Golden stardust trail behind sleigh
+    for (let i = 1; i <= 6; i++) {
+      if ((Math.floor(t * 10) + i) % 2 === 0) {
+        px(sx - i * 5, y + 6 + (i % 3), 2, 2, i % 2 === 0 ? "#ffe066" : "#fff8cc");
+      }
+    }
+
+    // Sleigh runners & body
+    px(sx, y + 9, 18, 1, "#ffd166");
+    px(sx + 1, y + 8, 2, 1, "#ffd166");
+    px(sx + 16, y + 8, 2, 1, "#ffd166");
+    px(sx + 2, y + 4, 14, 4, "#c92a2a");
+    px(sx + 14, y + 2, 3, 5, "#c92a2a");
+    px(sx + 2, y + 3, 12, 1, "#ffd166");
+
+    // Gift sack in back
+    px(sx + 3, y, 5, 4, "#1f7a5c");
+    px(sx + 4, y - 1, 3, 1, "#ffd166");
+
+    // Santa sitting
+    px(sx + 8, y + 1, 5, 3, "#e03131"); // coat
+    px(sx + 9, y - 2, 3, 3, "#ffdfc4"); // face
+    px(sx + 9, y, 3, 2, "#ffffff"); // beard
+    px(sx + 8, y - 4, 4, 2, "#e03131"); // hat
+    px(sx + 7, y - 3, 1, 1, "#ffffff"); // pom
+
+    // Reins line
+    px(sx + 16, y + 3, 12, 1, "#5c3d2e");
+
+    // Rudolph (leading front)
+    const rx = sx + 26;
+    const stride = Math.floor(t * 8) % 2;
+    px(rx, y + 3, 9, 4, "#8d5524"); // body
+    px(rx + 6, y, 4, 4, "#8d5524"); // neck/head
+    px(rx + 7, y - 3, 1, 3, "#5c3d2e"); // antler 1
+    px(rx + 9, y - 2, 1, 2, "#5c3d2e"); // antler 2
+    px(rx + 10, y + 1, 2, 2, "#ff2a2a"); // glowing RED nose!
+    px(rx + 11, y + 1, 2, 2, "rgba(255,60,60,0.45)");
+    px(rx - 1, y + 3, 2, 2, "#f5ebe0"); // tail
+    // Legs animated
+    px(rx + 1 + stride, y + 7, 2, 3, "#6f421b");
+    px(rx + 6 - stride, y + 7, 2, 3, "#6f421b");
+  }
+
+  let t = 0;
+  let last = performance.now();
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    t += dt;
+
+    const horizonY = Math.round(H * 0.50);
+    const seaH = Math.round(H * 0.27);
+    const roadY = horizonY + seaH;
+
+    // 1. Bright crisp winter daytime sky gradient
+    const skyBands = [
+      "#2d95e8", "#42a5f5", "#5bb6f8", "#7cc9fa",
+      "#9cd8fc", "#bae4fd", "#d8f0ff"
+    ];
+    const bandH = horizonY / skyBands.length;
+    skyBands.forEach((col, i) => {
+      px(0, i * bandH, W, bandH + 1, col);
+    });
+
+    // 2. Warm winter sun + soft halo
+    const mx = Math.round(W * 0.80);
+    const my = Math.round(H * 0.19);
+    px(mx - 12, my - 12, 24, 24, "rgba(255,244,180,0.28)");
+    px(mx - 7, my - 8, 14, 16, "#fff5b8");
+    px(mx - 8, my - 6, 16, 12, "#fff5b8");
+    px(mx - 5, my - 5, 10, 10, "#ffe066");
+
+    // 3. Drifting fluffy pixel clouds
+    clouds.forEach(c => {
+      c.x = (c.x + c.sp * dt) % 1.25;
+      drawCloud((c.x - 0.12) * W, c.y * H, c.w);
+    });
+
+    // 4. Flying Santa & Rudolph across the sky!
+    const santaX = ((t * 24) % (W + 76)) - 48;
+    const santaY = Math.round(H * 0.28 + Math.sin(t * 1.4) * 5);
+    drawSantaSleigh(santaX, santaY, t);
+
+    // 5. Distant Yeosu coastal hills (fresh winter blue-green)
+    for (let x = 0; x < W; x += 2) {
+      const mh = Math.round(
+        10 + Math.sin(x * 0.045) * 6 + Math.cos(x * 0.09) * 4 + (x > W * 0.62 ? 6 : 0)
+      );
+      px(x, horizonY - mh, 2, mh, "#3d7a80");
+      if (mh > 13) px(x, horizonY - mh, 2, 2, "#eef8ff"); // dusting of snow
+    }
+
+    // 6. Dolsan Bridge (crisp white-steel daytime landmark + subtle festive flags)
+    const bx1 = Math.round(W * 0.04);
+    const bx2 = Math.round(W * 0.62);
+    const by = horizonY - 2;
+    const p1 = bx1 + Math.round((bx2 - bx1) * 0.28);
+    const p2 = bx1 + Math.round((bx2 - bx1) * 0.72);
+    px(bx1, by - 2, bx2 - bx1, 3, "#e9f2f7");
+    px(bx1, by, bx2 - bx1, 1, "#9bb5c4");
+    [p1, p2].forEach(p => {
+      px(p - 2, by - 22, 4, 22, "#f8fafc");
+      px(p - 4, by - 14, 8, 2, "#d63638"); // red Christmas ribbon accent
+      px(p - 1, by - 24, 2, 2, "#ffd166");
+    });
+    const flagCols = ["#d63638", "#1d8a68", "#f5be2c"];
+    for (let i = 0; i <= 12; i++) {
+      const lx = bx1 + Math.round(((bx2 - bx1) * i) / 12);
+      px(lx, by - 3, 2, 2, flagCols[i % flagCols.length]);
+    }
+
+    // 7. Moving Yeosu cable car (red cabin!)
+    const cabY = Math.round(H * 0.37);
+    for (let x = 0; x < W; x += 4) {
+      px(x, cabY - 2 + Math.round(Math.sin(x * 0.015) * 3), 4, 1, "rgba(25,55,75,0.35)");
+    }
+    const cabX = ((t * 14) % (W + 30)) - 15;
+    const cy = cabY + Math.round(Math.sin(cabX * 0.015) * 3);
+    px(cabX + 3, cy - 1, 1, 4, "#334155");
+    px(cabX, cy + 3, 8, 5, "#e03131");
+    px(cabX + 1, cy + 4, 6, 2, "#d0f0ff");
+
+    // 8. Vivid deep-to-turquoise Yeosu sea with white foam waves & sparkling sun reflection!
+    const seaBands = [
+      "#0277bd", "#0288d1", "#039be5", "#00acc1",
+      "#00bcd4", "#26c6da", "#4dd0e1"
+    ];
+    const sbH = seaH / seaBands.length;
+    seaBands.forEach((col, i) => {
+      px(0, horizonY + i * sbH, W, sbH + 1, col);
+    });
+    // Animated white-cap ocean ripples
+    for (let row = 3; row < seaH - 4; row += 5) {
+      const spd = 10 + row * 0.35;
+      const offset = Math.floor(t * spd) % 28;
+      for (let x = -offset; x < W; x += 28) {
+        const wCol = row > seaH * 0.55 ? "rgba(255,255,255,0.72)" : "rgba(225,248,255,0.48)";
+        px(x + (row % 10), horizonY + row, row > seaH * 0.6 ? 11 : 7, 2, wCol);
+      }
+    }
+    // Sparkling sun path on the blue sea
+    for (let row = 2; row < seaH - 5; row += 4) {
+      const wob = Math.round(Math.sin(t * 3.2 + row * 0.45) * 2);
+      const rw = Math.max(5, 18 - Math.floor(row / 6));
+      px(mx - rw / 2 + wob, horizonY + row, rw, 2, "rgba(255,250,205,0.68)");
+    }
+    // Shoreline white foam lapping onto grass cliff
+    const foam = Math.round(Math.sin(t * 3) * 1.5);
+    px(0, roadY - 14 + foam, W, 3, "#f1fbff");
+
+    // 9. Coastal snowy park strip, Christmas tree & Luminous Glamping tent
+    px(0, roadY - 12, W, 12, "#2f7d4f");
+    px(0, roadY - 12, W, 2, "#edf7f2"); // light snow rim
+    const trees = [Math.round(W * 0.13), Math.round(W * 0.89)];
+    trees.forEach((tx, idx) => {
+      px(tx - 1, roadY - 16, 2, 4, "#5c3d2e");
+      px(tx - 6, roadY - 20, 12, 5, "#1f6f4a");
+      px(tx - 5, roadY - 25, 10, 5, "#268258");
+      px(tx - 3, roadY - 30, 6, 5, "#2e9968");
+      px(tx - 2, roadY - 31, 4, 2, "#ffffff"); // snowy top
+      if (idx === 1) {
+        px(tx - 1, roadY - 33, 2, 2, "#ffd166"); // gold star
+        px(tx - 3, roadY - 22, 2, 2, "#ff4d4d");
+        px(tx + 2, roadY - 24, 2, 2, "#ffe066");
+        px(tx, roadY - 27, 2, 2, "#ff4d4d");
+      }
+    });
+
+    // Cozy cream Glamping tent + wreath accent + small campfire
+    const gx = Math.round(W * 0.67);
+    const gy = roadY - 12;
+    px(gx, gy - 16, 26, 16, "#fff5e1");
+    px(gx + 2, gy - 20, 22, 4, "#f0dfc0");
+    px(gx + 6, gy - 22, 14, 2, "#d63638"); // red festive roof trim!
+    px(gx + 8, gy - 12, 10, 12, "#ffcf6e");
+    px(gx + 11, gy - 10, 4, 10, "#ff9f43");
+    const fx = gx - 10;
+    px(fx - 2, gy - 2, 6, 2, "#5c3a21");
+    const fh = 4 + Math.round(Math.sin(t * 14) * 1.5);
+    px(fx - 1, gy - 2 - fh, 4, fh, "#ff6b35");
+    px(fx, gy - 2 - Math.max(2, fh - 2), 2, Math.max(2, fh - 2), "#ffd166");
+
+    // 10. Coastal daytime road foreground + scrolling dashes
+    const roadH = H - roadY;
+    px(0, roadY, W, roadH, "#4b5563");
+    px(0, roadY, W, 3, "#e5e7eb"); // crisp curb
+    const dashScroll = Math.floor(t * 72) % 22;
+    for (let x = -dashScroll; x < W; x += 22) {
+      px(x, roadY + 18, 12, 2, "#fde047");
+    }
+    px(0, roadY + 34, W, roadH - 34, "#374151");
+
+    // 11. Cute pixel sedan (Grandeur vibe!) with Christmas cake box on roof
+    const cx = Math.round(W * 0.28 + Math.sin(t * 0.9) * 6);
+    const bounce = Math.sin(t * 16) > 0 ? 0 : 1;
+    const cyCar = roadY + 6 + bounce;
+
+    // Exhaust puff pixels
+    const puffOff = (t * 28) % 14;
+    ctx.fillStyle = `rgba(255,255,255,${(0.65 - puffOff / 22).toFixed(2)})`;
+    px(cx - 4 - puffOff, cyCar + 8 - puffOff * 0.2, 3, 3, ctx.fillStyle);
+    px(cx - 10 - puffOff, cyCar + 6 - puffOff * 0.3, 2, 2, ctx.fillStyle);
+
+    // Cake box with red ribbon on roof
+    px(cx + 12, cyCar - 9, 10, 5, "#fffaf0");
+    px(cx + 12, cyCar - 7, 10, 1, "#d63638");
+    px(cx + 16, cyCar - 11, 2, 2, "#d63638");
+
+    // Car body (sleek metallic silver)
+    px(cx + 6, cyCar - 4, 22, 6, "#cbd5e1");
+    px(cx + 8, cyCar - 3, 8, 4, "#38bdf8");
+    px(cx + 18, cyCar - 3, 9, 4, "#38bdf8");
+    px(cx, cyCar + 2, 38, 9, "#94a3b8");
+    px(cx + 1, cyCar + 3, 36, 3, "#e2e8f0");
+    px(cx, cyCar + 4, 3, 3, "#e03131");
+    px(cx + 35, cyCar + 4, 3, 3, "#fff3b0");
+    // Wheels
+    [cx + 8, cx + 28].forEach(wx => {
+      px(wx - 4, cyCar + 8, 8, 7, "#111827");
+      px(wx - 2, cyCar + 10, 4, 3, "#e5e7eb");
+    });
+
+    // 12. Soft falling winter snow
+    snow.forEach(f => {
+      f.y = (f.y + f.sp * dt) % 1;
+      const sx = Math.round(((f.x * W) + Math.sin(t + f.sw) * 4 + W) % W);
+      const sy = Math.round(f.y * H);
+      px(sx, sy, 2, 2, "rgba(255,255,255,0.88)");
+    });
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

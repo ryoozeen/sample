@@ -729,7 +729,7 @@ button, a {
       </div>
     </div>
 
-    <div class="footnote">날씨 출처: Apple Weather (2026-12-25 07:32 조회 기준)</div>
+    <div class="footnote" id="weather-footnote">날씨 출처: Apple Weather (2026-12-25 07:32 조회 기준 · 실시간 연결 중…)</div>
   </section>
 
   <!-- ============ SCENE 3: DAY 1 (12/25) ============ -->
@@ -742,9 +742,9 @@ button, a {
     <div class="px-box weather-strip">
       <div>
         <div style="font-weight:700;font-size:14px;">12/25(금) 여수 날씨</div>
-        <div class="wdesc">오후~밤 강풍(초속 13~14m, 46~50km/h) · 저녁 바베큐 2~5°C</div>
+        <div class="wdesc" id="w1-desc">오후~밤 강풍(초속 13~14m, 46~50km/h) · 저녁 바베큐 2~5°C</div>
       </div>
-      <div class="temp">2~5°C</div>
+      <div class="temp" id="w1-temp">2~5°C</div>
     </div>
 
     <div class="timeline">
@@ -849,9 +849,9 @@ button, a {
     <div class="px-box weather-strip">
       <div>
         <div style="font-weight:700;font-size:14px;">12/26(토) 퇴실 11:00 → 여수 데이트 → 광주</div>
-        <div class="wdesc">영하 -3~0°C · 아침 강풍(초속 10~11m) · 밤 눈발 가능</div>
+        <div class="wdesc" id="w2-desc">영하 -3~0°C · 아침 강풍(초속 10~11m) · 밤 눈발 가능</div>
       </div>
-      <div class="temp">-3~0°C</div>
+      <div class="temp" id="w2-temp">-3~0°C</div>
     </div>
 
     <div class="course-tabs" role="tablist">
@@ -1498,6 +1498,94 @@ updatePickedBanner();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+(function () {
+  var URL = "https://api.open-meteo.com/v1/forecast?latitude=34.718&longitude=127.767&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&hourly=temperature_2m,wind_speed_10m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max,precipitation_probability_max,weather_code&timezone=Asia%2FSeoul&start_date=2026-12-25&end_date=2026-12-26&wind_speed_unit=ms";
+
+  function wmoText(code) {
+    if (code === 0) return "맑음";
+    if (code <= 3) return "구름";
+    if (code === 45 || code === 48) return "안개";
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "비";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "눈";
+    if (code >= 95) return "뇌우";
+    return "흐림";
+  }
+
+  function r1(n) { return Math.round(n * 10) / 10; }
+  function ri(n) { return Math.round(n); }
+
+  function sliceHours(times, arr, prefix, hStart, hEnd) {
+    var out = [];
+    for (var i = 0; i < times.length; i++) {
+      if (times[i].indexOf(prefix) === 0) {
+        var h = parseInt(times[i].slice(11, 13), 10);
+        if (h >= hStart && h <= hEnd && arr[i] != null) out.push(arr[i]);
+      }
+    }
+    return out;
+  }
+
+  fetch(URL).then(function (res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }).then(function (d) {
+    var h = d.hourly;
+    var c = d.current;
+    var dy = d.daily;
+    if (!h || !c || !dy) return;
+
+    // Day 1: 12/25
+    var bbqTemps = sliceHours(h.time, h.temperature_2m, "2026-12-25", 17, 20);
+    var pmWinds = sliceHours(h.time, h.wind_speed_10m, "2026-12-25", 14, 20);
+    var w1Desc = document.getElementById("w1-desc");
+    var w1Temp = document.getElementById("w1-temp");
+    if (w1Desc && bbqTemps.length && pmWinds.length) {
+      var bMin = ri(Math.min.apply(null, bbqTemps));
+      var bMax = ri(Math.max.apply(null, bbqTemps));
+      var wMin = ri(Math.min.apply(null, pmWinds));
+      var wMax = ri(Math.max.apply(null, pmWinds));
+      w1Desc.textContent =
+        "현재 " + r1(c.temperature_2m) + "°C(체감 " + r1(c.apparent_temperature) + "°C · " + wmoText(c.weather_code) + ") · " +
+        "오후~밤 바람 초속 " + wMin + "~" + wMax + "m · 바베큐 " + bMin + "~" + bMax + "°C";
+      if (w1Temp) w1Temp.textContent = bMin + "~" + bMax + "°C";
+    }
+
+    // Day 2: 12/26
+    var d2Min = ri(dy.temperature_2m_min[1]);
+    var d2Max = ri(dy.temperature_2m_max[1]);
+    var d2WindsAm = sliceHours(h.time, h.wind_speed_10m, "2026-12-26", 7, 11);
+    var d2Pop = dy.precipitation_probability_max && dy.precipitation_probability_max[1] != null
+      ? dy.precipitation_probability_max[1] : null;
+    var w2Desc = document.getElementById("w2-desc");
+    var w2Temp = document.getElementById("w2-temp");
+    if (w2Desc) {
+      var parts = [
+        d2Min + "~" + d2Max + "°C",
+        wmoText(dy.weather_code[1])
+      ];
+      if (d2WindsAm.length) {
+        parts.push("아침 바람 초속 " + ri(Math.min.apply(null, d2WindsAm)) + "~" + ri(Math.max.apply(null, d2WindsAm)) + "m");
+      }
+      if (d2Pop != null) {
+        parts.push("강수확률 최대 " + d2Pop + "%");
+      }
+      w2Desc.textContent = parts.join(" · ");
+      if (w2Temp) w2Temp.textContent = d2Min + "~" + d2Max + "°C";
+    }
+
+    var fn = document.getElementById("weather-footnote");
+    if (fn) {
+      var t = (c.time || "").slice(11, 16);
+      fn.textContent = "실시간 날씨: Open-Meteo 해외 글로벌 모델 (여수 돌산읍 · " + (t || "방금") + " 갱신)";
+    }
+  }).catch(function () {
+    var fn = document.getElementById("weather-footnote");
+    if (fn) fn.textContent = "날씨 출처: Apple Weather (2026-12-25 07:32 기준 · 실시간 연결 실패)";
+  });
 })();
 </script>
 </body>
